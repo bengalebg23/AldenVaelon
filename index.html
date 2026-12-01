@@ -352,7 +352,7 @@ const CHARS={
  ["Searing Orb",2,"Cleric","CON 14 / +6","1A","60 ft","Instant",0,0,0,"10 ft sphere."]
 ],
   MAXSLOTS:{1:4,2:3},PREP_MAX:7,MY_PREP:["Blue Dragon Infusion","Command","Guiding Bolt","Healing Word","Shield of Faith","Prayer of Healing","Spiritual Weapon"],
-  defaults:{cd:2,slots:{1:4,2:3},miCure:false,prepared:["Blue Dragon Infusion","Command","Guiding Bolt","Healing Word","Shield of Faith","Prayer of Healing","Spiritual Weapon"],prepV:1,pearl:true},
+  defaults:{cd:2,slots:{1:4,2:3},miCure:false,prepared:["Blue Dragon Infusion","Command","Guiding Bolt","Healing Word","Shield of Faith","Prayer of Healing","Spiritual Weapon"],prepV:1,pearl:true,gods:["lathander"]},
   migrate:S=>{if(!S.prepV){S.prepared=[...CHARS.alden.MY_PREP];S.prepV=1;}
     if(!S.pearlV){if(!S.inv.some(x=>x.n==="Pearl of Power"))S.inv.push({n:"Pearl of Power",q:1});if(S.pearl===undefined)S.pearl=true;S.pearlV=1;}},
   onShort:S=>{if(S.cd<2)S.cd++;},onLong:S=>{Object.assign(S,{insp:true,cd:2,slots:{1:4,2:3},miCure:false,pearl:true});},
@@ -432,6 +432,7 @@ const CHARS={
     <div class="feat"><b>A man of many faiths</b><span>Alden holds no single belief strongly. His faith comes from the holy texts he took up while watching over a church and its parish when the pastor fell ill. He draws on whatever wisdom they offer, rather than following one god.</span></div>
     <div class="feat"><b>Solaris</b><span>The church he kept was Solaris's (known elsewhere as Lathander, god of dawn and renewal), so its texts shape his prayers more than most. The promise of new beginnings sits well with a man doing penance for years of killing.</span></div>
     <div class="feat"><b>Holy symbols</b><span>A cord of them from many gods, gathered from the parish and his travels, with Solaris's sunrise among them. He reaches for whichever seems to suit the moment, and any of them can serve as his spellcasting focus.</span></div></div>
+  ${godsPanel()}
   </div>`
  },
  ely:{
@@ -554,7 +555,7 @@ const FIREBASE_CONFIG={
   appId:"1:762981180689:web:799779511c6c615b2d98b0"
 };
 const FB_PATH=C.fbPath;
-const VERSION="v1.6.0";
+const VERSION="v1.7.0";
 let fbRef=null, saveWhere="Saved on this device · "+VERSION, saveTimer=null, lastAt=0;
 let device; try{device=localStorage.getItem("alden-device")||Math.random().toString(36).slice(2);localStorage.setItem("alden-device",device);}catch(e){device=Math.random().toString(36).slice(2);}
 try{const raw=localStorage.getItem(KEY+"-state"); if(raw){S=Object.assign(structuredClone(DEFAULT),JSON.parse(raw));migrate();} lastAt=+(localStorage.getItem(KEY+"-at")||0);}catch(e){}
@@ -978,6 +979,32 @@ function vActions(){
 const FEATS=[
  ...C.FEATS
 ];
+const GODS=[
+ ["lathander","Lathander","God of dawn, renewal and new beginnings","NG","Life, Light","A road leading into a sunrise","Patron of birth, youth, hope and fresh starts. His priests greet each dawn and encourage people to begin again.","This is Solaris, the god of the church Alden kept. He suits a man trying to make something new of a life spent killing."],
+ ["ilmater","Ilmater","The Crying God, god of endurance and suffering","LG","Life","Hands bound at the wrist with a red cord","He takes on the pain of others and asks his followers to ease suffering wherever they find it, even at a cost to themselves.","Probably the closest fit for a Life Cleric who carries grief. He's a natural voice for prayers over the wounded and the dying."],
+ ["torm","Torm","The Loyal Fury, god of duty, courage and self-sacrifice","LG","War","A white right gauntlet","Champion of oaths kept and of standing between the weak and harm. He once gave his life to save others.","A soldier's god. It fits his duty to protect Elyndra, and the old Royal Silver Standard."],
+ ["helm","Helm","The Vigilant One, god of protection and guardians","LN","Life, Light","An open eye on an upright left gauntlet","God of watchmen, bodyguards and anyone who keeps watch so others can sleep.","Good for night watches and for prayers before a fight to keep the party safe."],
+ ["tyr","Tyr","The Even-Handed, god of justice","LG","War","Balanced scales resting on a warhammer","Blind and maimed, he judges fairly and punishes wrongdoing. He's the god of law courts and righteous paladins.","He'd speak to Alden's anger over Elira and Maira's killers, and to whether justice is his to take."],
+ ["kelemvor","Kelemvor","Lord of the Dead, god of death and judgement of souls","LN","Death (Grave)","A skeletal arm holding balanced scales","He sees each soul fairly to its rest and hates undeath. He teaches that death is natural and not to be feared.","For a veteran who has buried many, and for last rites. Good with Turn Undead."],
+ ["chauntea","Chauntea","The Great Mother, goddess of agriculture","NG","Life","A sheaf of grain or a rose blooming over grain","Goddess of farmers, harvests and the land that feeds people. Common folk in villages pray to her more than to any other god.","Fits a priest of ordinary village folk: blessings for crops, births and the seasons."],
+ ["eldath","Eldath","The Quiet One, goddess of peace","NG","Life, Nature","A waterfall falling into a still pool","Goddess of peace, calm waters and quiet places. Her followers refuse violence and help others find stillness.","The peace Alden came into the mountains to find. A quiet prayer after the fighting."],
+ ["tempus","Tempus","Lord of Battles, god of war","N","War","An upright flaming sword","Soldiers pray to him before battle. He favours courage and fair fighting, and frowns on needless slaughter.","The god of Alden's Blight War years: whatever soldiers muttered before a charge."],
+ ["selune","Selûne","Our Lady of Silver, goddess of the moon","CG","Knowledge, Life","A pair of eyes ringed by seven stars","She guides travellers and navigators, comforts the lost and opposes her dark sister Shar.","Travelling far from home and keeping watch by moonlight."],
+ ["tymora","Tymora","Lady Luck, goddess of good fortune","CG","Trickery","A coin, face up","Adventurers' favourite goddess. She smiles on the bold who take chances.","A coin and a quick word before something reckless, probably Elyndra's idea."],
+ ["oghma","Oghma","The Binder, god of knowledge and invention","N","Knowledge","A blank scroll","Patron of scholars, scribes and bards. He believes ideas should be shared freely.","The holy texts Alden has studied, and his Religion checks."],
+ ["lliira","Lliira","Our Lady of Joy, goddess of joy and celebration","CG","Life","Three six-pointed stars in a triangle","She lifts people's spirits, and her priests bless festivals, weddings and dances.","A reminder that there's still joy to be had. Good for weddings and feasts in the parish."]
+];
+function godsPanel(){
+  const on=new Set(S.gods||[]);
+  const picked=GODS.filter(g=>on.has(g[0])).map(g=>g[1]);
+  return `<div class="panel" style="padding-block:6px 4px"><h2 style="margin:8px 0 2px">Gods he might pray to</h2>
+  <p class="label" style="text-transform:none;letter-spacing:0;margin:4px 0 8px">Gods of the Forgotten Realms from the 5e rules. Tap one to read about it, and choose the ones Alden speaks to.${picked.length?` <b>He speaks to: ${esc(picked.join(", "))}.</b>`:""}</p>`+
+  GODS.map(([k,n,t,al,dom,sym,txt,you])=>{const sel=on.has(k);
+    return `<details class="fe" data-g="${k}" ${openG.has(k)?"open":""}><summary><span class="chev" aria-hidden="true">▸</span><span><span class="nm">${esc(n)}</span><span class="ty">${esc(t)}</span></span><span class="st ${sel?"ok":""}">${sel?"Speaks to":"—"}</span></summary>
+    <div class="body"><p>${esc(txt)}</p><p class="ty" style="font-size:.85rem;color:var(--muted)">Alignment ${al} · Domains: ${esc(dom)} · Symbol: ${esc(sym)}</p><div class="you"><b>For Alden</b>${esc(you)}</div>
+    <div class="row"><button class="btn sm ${sel?"":"gold"}" data-act="god" data-k="${k}" aria-pressed="${sel}">${sel?"Remove from his prayers":"He speaks to "+esc(n)}</button></div></div></details>`;}).join("")+`</div>`;
+}
+let openG=new Set();
 let openF=new Set();
 function pearlOpen(){return Object.keys(MAXSLOTS||{}).map(Number).filter(l=>l<=3&&S.slots[l]<MAXSLOTS[l]);}
 function pearlBtns(){
@@ -1015,7 +1042,7 @@ function vFeatures(){
   }
   return h+vLore()+`</section>`;
 }
-document.addEventListener("toggle",e=>{const d=e.target;if(d.matches?.("details.fe")){const i=+d.dataset.f;d.open?openF.add(i):openF.delete(i);}},true);
+document.addEventListener("toggle",e=>{const d=e.target;if(d.matches?.("details.fe[data-g]")){const k=d.dataset.g;d.open?openG.add(k):openG.delete(k);return;}if(d.matches?.("details.fe")){const i=+d.dataset.f;d.open?openF.add(i):openF.delete(i);}},true);
 
 function vLore(){
   return C.lore();
@@ -1046,6 +1073,7 @@ document.addEventListener("click",e=>{
     case"cd":S.cd=i<S.cd?i:i+1;save();render();break;
     case"insp":S.insp=!S.insp;save();render();break;
     case"pearl":S.pearl=!S.pearl;save();render();break;
+    case"god":{const k=t.dataset.k,g=new Set(S.gods||[]);g.has(k)?g.delete(k):g.add(k);S.gods=GODS.map(x=>x[0]).filter(x=>g.has(x));save();setTimeout(render,0);break;}
     case"pearluse":{const l=+t.dataset.l;if(!S.pearl||!(S.slots[l]<MAXSLOTS[l]))break;S.slots[l]++;S.pearl=false;save();render();log("Pearl of Power","Level "+l+" slot","Regained one spent level "+l+" spell slot");break;}
     case"hdpip":S.hd=i<S.hd?i:i+1;save();render();break;
     case"hd":spendHD();break;
