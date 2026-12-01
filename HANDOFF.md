@@ -13,6 +13,7 @@ Live at bengalebg23.github.io/AldenVaelon/. Single-file PWA: `index.html` + `sw.
 ## Feature history
 - v1.0–1.4: Alden app, Firebase sync, Actions/Features tabs, filters, hide, quick bar, Savage Attacker.
 - v1.5.0: multi-character profiles, picker and switcher, Elyndra added.
+- v1.6.0: Alden gets a Pearl of Power: Combat tracker with "Regain level N slot" buttons, Actions row (Utility › Items), Features entry under Magic Items, Gear item (added to existing saves by `migrate`, flag `pearlV`). State `pearl` resets on long rest (rules say dawn).
 
 ## Open threads
 - Elyndra: backstory on her sheet stops mid-sentence; crossbow listed with arrows, not bolts; Noble background feature not printed on the sheet.

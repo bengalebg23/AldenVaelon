@@ -291,7 +291,7 @@ const CHARS={
   profs:[["Armour","Light, medium, shields"],["Weapons","Simple weapons"],["Tools","Dice set"],["Languages","Common, Common Sign Language, Elvish"]],
   carried:"108 lb carried per sheet",notesPh:"Names, debts, rumours, what Nix is up to…",
   coins:{cp:0,sp:4,ep:0,gp:17,pp:0},
-  INV0:[["Spear, +1",1],["Shield",1],["Chain Shirt",1],["Longsword",1],["Javelin",8],["Flail",1],["Clothes, Common",1],["Backpack",1],["Shadow mastiff collar",2],["Oil",2],["Rations",10],["Rope",1],["Tinderbox",1],["Torch",10],["Waterskin",1],["Caltrops",20],["Crowbar",1],["Silver Drinking Horn (35 gp)",1],["Gemstones, 25 gp",2],["Gems, 10 gp",2],["Rook Spike Spear",1],["Bottles of Brandy",3],["Wolftooth Talisman",1],["Bottle of poison (from Nix)",1]],
+  INV0:[["Spear, +1",1],["Pearl of Power",1],["Shield",1],["Chain Shirt",1],["Longsword",1],["Javelin",8],["Flail",1],["Clothes, Common",1],["Backpack",1],["Shadow mastiff collar",2],["Oil",2],["Rations",10],["Rope",1],["Tinderbox",1],["Torch",10],["Waterskin",1],["Caltrops",20],["Crowbar",1],["Silver Drinking Horn (35 gp)",1],["Gemstones, 25 gp",2],["Gems, 10 gp",2],["Rook Spike Spear",1],["Bottles of Brandy",3],["Wolftooth Talisman",1],["Bottle of poison (from Nix)",1]],
   ATTACKS:[
   {n:"Spear, +1",hit:8,dmg:"1d6+6",type:"piercing",meta:"Thrown 20/60 · Versatile · Sap"},
   {n:"Javelin",hit:7,dmg:"1d6+5",type:"piercing",meta:"Thrown 30/120 · Slow"},
@@ -352,12 +352,13 @@ const CHARS={
  ["Searing Orb",2,"Cleric","CON 14 / +6","1A","60 ft","Instant",0,0,0,"10 ft sphere."]
 ],
   MAXSLOTS:{1:4,2:3},PREP_MAX:7,MY_PREP:["Blue Dragon Infusion","Command","Guiding Bolt","Healing Word","Shield of Faith","Prayer of Healing","Spiritual Weapon"],
-  defaults:{cd:2,slots:{1:4,2:3},miCure:false,prepared:["Blue Dragon Infusion","Command","Guiding Bolt","Healing Word","Shield of Faith","Prayer of Healing","Spiritual Weapon"],prepV:1},
-  migrate:S=>{if(!S.prepV){S.prepared=[...CHARS.alden.MY_PREP];S.prepV=1;}},
-  onShort:S=>{if(S.cd<2)S.cd++;},onLong:S=>{Object.assign(S,{insp:true,cd:2,slots:{1:4,2:3},miCure:false});},
-  shortMsg:"Short rest: 1 Channel Divinity regained. Spend Hit Dice below.",longMsg:"Long rest: HP, slots, Channel Divinity, Heroic Inspiration restored.",
+  defaults:{cd:2,slots:{1:4,2:3},miCure:false,prepared:["Blue Dragon Infusion","Command","Guiding Bolt","Healing Word","Shield of Faith","Prayer of Healing","Spiritual Weapon"],prepV:1,pearl:true},
+  migrate:S=>{if(!S.prepV){S.prepared=[...CHARS.alden.MY_PREP];S.prepV=1;}
+    if(!S.pearlV){if(!S.inv.some(x=>x.n==="Pearl of Power"))S.inv.push({n:"Pearl of Power",q:1});if(S.pearl===undefined)S.pearl=true;S.pearlV=1;}},
+  onShort:S=>{if(S.cd<2)S.cd++;},onLong:S=>{Object.assign(S,{insp:true,cd:2,slots:{1:4,2:3},miCure:false,pearl:true});},
+  shortMsg:"Short rest: 1 Channel Divinity regained. Spend Hit Dice below.",longMsg:"Long rest: HP, slots, Channel Divinity, Heroic Inspiration and Pearl of Power restored.",
   shortNote:"Regain one Channel Divinity use. Spend Hit Dice to heal.",shortAv:()=>[true,S.cd<2?"Regains 1 CD":"Nothing to regain"],
-  longNote:"Full HP, all spell slots, both Channel Divinity uses, free Cure Wounds, Heroic Inspiration, and half your Hit Dice back. Ends concentration and Aid.",
+  longNote:"Full HP, all spell slots, both Channel Divinity uses, free Cure Wounds, Heroic Inspiration, Pearl of Power (it recharges at dawn), and half your Hit Dice back. Ends concentration and Aid.",
   track:()=>`<span class="name">Channel Divinity</span>${pips(S.cd,2,"cd","","Channel Divinity")}
     <span class="hint">DC 14. Regain one on a short rest, all on a long rest.</span>
     <div class="row" style="grid-column:1/-1">
@@ -365,11 +366,14 @@ const CHARS={
       <button class="btn sm" data-act="cdpreserve">Preserve Life (20 HP)</button>
       <button class="btn sm" data-act="cdturn">Turn Undead</button>
     </div>
+    <span class="name">Pearl of Power</span>${pips(S.pearl?1:0,1,"pearl","blue","Pearl of Power")}
+    <span class="hint">Magic action: regain one spent spell slot. Recharges at dawn.</span>
+    <div class="row" style="grid-column:1/-1">${pearlBtns()}</div>
     <span class="name">Heroic Inspiration</span>${pips(S.insp?1:0,1,"insp","blue","Heroic Inspiration")}
     <span class="hint">Regained on each long rest (Resourceful).</span>
     <span class="name">Hit Dice <span class="num" style="color:var(--muted)">d8+3</span></span>${pips(S.hd,4,"hdpip","blue","Hit Die")}
     <div class="row" style="grid-column:1/-1"><button class="btn sm" data-act="hd" ${S.hd<1?"disabled":""}>Spend a Hit Die</button></div>`,
-  fsum:()=>`<span class="chip">Channel Divinity <b class="num">${S.cd}/2</b></span><span class="chip">Heroic Inspiration <b>${S.insp?"Ready":"Used"}</b></span><span class="chip">Free Cure Wounds <b>${S.miCure?"Used":"Ready"}</b></span>`,
+  fsum:()=>`<span class="chip">Channel Divinity <b class="num">${S.cd}/2</b></span><span class="chip">Heroic Inspiration <b>${S.insp?"Ready":"Used"}</b></span><span class="chip">Free Cure Wounds <b>${S.miCure?"Used":"Ready"}</b></span><span class="chip">Pearl of Power <b>${S.pearl?"Ready":"Used"}</b></span>`,
   ACTS:()=>[
  {cat:"b",n:"Healing Word",spell:"Healing Word",econ:"Bonus action · 1st slot",stat:"Heal",val:"2d4+4 (+3 Disciple)",rng:"60 ft",note:"Heal a creature you can see. Disciple of Life adds 2 + the slot level. +2d4 for each slot level above 1st."},
  {cat:"b",n:"Spiritual Weapon",spell:"Spiritual Weapon",econ:"Bonus action · 2nd slot · Conc",stat:"+6",val:"1d8+4 force",rng:"60 ft",note:"A floating spectral weapon appears and makes a melee spell attack. Lasts up to 1 minute while you concentrate. +1d8 for each slot level above 2nd."},
@@ -394,6 +398,7 @@ const CHARS={
  {cat:"u",sub:"Healing",n:"Preserve Life",cd:1,econ:"Action (Magic)",stat:"Heal",val:"20 HP shared",rng:"30 ft",note:"Split 20 HP among Bloodied creatures within 30 ft, which can include you. Nobody goes above half their max HP.",act:"cdpreserve"},
  {cat:"r",n:"Turn Undead",cd:1,econ:"Action (Magic)",stat:"WIS 14",val:"Frightened + Incapacitated",rng:"30 ft",note:"Undead you choose save or are Frightened and Incapacitated for 1 minute and flee from you. Ends on a creature if it takes damage.",act:"cdturn"},
  {cat:"u",sub:"Healing",n:"Cure Wounds (free cast)",econ:"Action · no slot",stat:"Heal",val:"2d8+4",rng:"Touch",note:"Magic Initiate: once per long rest without a slot. Disciple of Life doesn't apply because no slot is used.",av:()=>S.miCure?[false,"Used"]:[true,"Ready"],btn:ok=>`<button class="btn sm gold" data-act="cast" data-i="${SI("Cure Wounds")}" data-l="mi" ${ok?"":"disabled"}>Cast free</button>`},
+ {cat:"u",sub:"Items",n:"Pearl of Power",econ:"Action (Magic)",stat:"Slot",val:"Regain 1 slot",rng:"Self",note:"Regain one spent spell slot of level 3 or lower. Once per day; it recharges at dawn. Use it on a 2nd-level slot when you can.",av:()=>!S.pearl?[false,"Used today"]:pearlOpen().length?[true,"Ready"]:[false,"No spent slots"],btn:()=>pearlBtns()},
  {cat:"m",n:"Opportunity Attack",weapon:1,econ:"Reaction",stat:"+8",val:"1d6+6 piercing",rng:"5 ft",note:"When a creature you can see leaves your reach, make one melee attack against it. Uses your reaction until the start of your next turn.",roll:{hit:8,dmg:"1d6+6",type:"piercing"}}
   ],
   FEATS:[
@@ -414,6 +419,7 @@ const CHARS={
  {g:"Human",n:"Creature Type, Size and Speed",ty:"Always on",ref:"PHB-2024 194",txt:"You're a Humanoid. Your size is Medium or Small, chosen when you select this species. Your Speed is 30 ft.",you:"Medium Humanoid, 30 ft walking speed."},
  {g:"Feats",n:"Magic Initiate (Cleric)",ty:"1 free cast / long rest",use:"mi",ref:"PHB-2024 201",txt:"Two Cantrips: you learn two cantrips of your choice from the Cleric spell list. Level 1 Spell: choose a level 1 Cleric spell. You always have it prepared, can cast it once without a spell slot, and regain that free cast when you finish a Long Rest. You can also cast it with any spell slots you have. Whenever you gain a level, you can swap one of these spells for another of the same level from the same list.",you:"Cantrips: Word of Radiance and Spare the Dying. Spell: Cure Wounds, free once per long rest. Disciple of Life doesn't add to the free cast because it uses no slot."},
  {g:"Feats",n:"Savage Attacker",ty:"Once per turn · weapon hits",ref:"PHB-2024 201",txt:"Origin feat from the Soldier background. Once per turn when you hit a target with a weapon, you can roll the weapon's damage dice twice and use either roll against the target.",you:"Applied automatically to every weapon Roll button (spear, javelin, longsword, flail, Opportunity Attack). Only the weapon's dice are rerolled, not the modifier. It doesn't work on your Unarmed Strike (flat 6, not a weapon) or spell damage such as Spiritual Weapon or Blue Dragon Infusion."},
+ {g:"Magic Items",n:"Pearl of Power",ty:"Uncommon wondrous item · attunement (spellcaster)",use:"pearl",act:"pearl",ref:"DMG-2024",txt:"While this pearl is on your person, you can take a Magic action to regain one expended spell slot of level 3 or lower. Once used, it can't be used again until the next dawn.",you:"Your highest slots are 2nd level, so it gets back a 2nd-level slot: a Spiritual Weapon, Prayer of Healing or upcast Healing Word. Attuning takes a Short Rest and uses one of your three attunement slots."},
  {g:"Feats",n:"Alert",ty:"Always on · initiative",ref:"PHB-2024 200",txt:"Initiative Proficiency: when you roll initiative, add your Proficiency Bonus to the roll. Initiative Swap: immediately after you roll initiative, you can swap your initiative with one willing ally in the same combat. You can't swap with an ally who is Incapacitated.",you:"Initiative +3 (DEX +1, proficiency +2). Use the swap to let a fast ally act early, or to go first yourself and cast Bless before anyone moves."}
   ],
   lore:()=>`<div class="lore">
@@ -548,7 +554,7 @@ const FIREBASE_CONFIG={
   appId:"1:762981180689:web:799779511c6c615b2d98b0"
 };
 const FB_PATH=C.fbPath;
-const VERSION="v1.5.5";
+const VERSION="v1.6.0";
 let fbRef=null, saveWhere="Saved on this device · "+VERSION, saveTimer=null, lastAt=0;
 let device; try{device=localStorage.getItem("alden-device")||Math.random().toString(36).slice(2);localStorage.setItem("alden-device",device);}catch(e){device=Math.random().toString(36).slice(2);}
 try{const raw=localStorage.getItem(KEY+"-state"); if(raw){S=Object.assign(structuredClone(DEFAULT),JSON.parse(raw));migrate();} lastAt=+(localStorage.getItem(KEY+"-at")||0);}catch(e){}
@@ -874,7 +880,7 @@ function actAvail(o){
   return[true,"At will"];
 }
 const ACAT=[["m","Melee"],["r","Ranged"],["b","Bonus actions"],["u","Utility"]];
-const USUB=["Healing","Spells","Anytime","Standard actions","Rest & recovery"];
+const USUB=["Healing","Spells","Items","Anytime","Standard actions","Rest & recovery"];
 let AF="all",AVONLY=false,SHOWHID=false;
 // One toggle per section. Each option: [key, label, test(o)]
 const uKind=o=>(o.sub==="Standard actions"||o.sub==="Rest & recovery")?"std":isRanged(o)?"rng":"mel";
@@ -973,16 +979,25 @@ const FEATS=[
  ...C.FEATS
 ];
 let openF=new Set();
+function pearlOpen(){return Object.keys(MAXSLOTS||{}).map(Number).filter(l=>l<=3&&S.slots[l]<MAXSLOTS[l]);}
+function pearlBtns(){
+  if(!S.pearl)return `<span class="label" style="text-transform:none;letter-spacing:0">Pearl used today</span>`;
+  const o=pearlOpen();
+  if(!o.length)return `<span class="label" style="text-transform:none;letter-spacing:0">No spent slots to regain</span>`;
+  return o.sort((a,b)=>b-a).map(l=>`<button class="btn sm gold" data-act="pearluse" data-l="${l}">Regain level ${l} slot</button>`).join("");
+}
 function featState(f){
   if(f.use==="cd")return S.cd?["ok",S.cd+" of 2 left"]:["",  "None left"];
   if(f.use==="insp")return S.insp?["ok","Ready"]:["",C.inspDefault?"Used":"None"];
   if(f.use==="mi")return S.miCure?["","Used"]:["ok","Ready"];
   if(f.use==="sa")return S.saUsed?["","Used this turn"]:["ok","Ready"];
+  if(f.use==="pearl")return S.pearl?["ok","Ready"]:["","Used today"];
   return["pas","Always on"];
 }
 function featBtn(f){
   if(f.act==="sa")return `<button class="btn sm ${S.saUsed?"":"gold"}" data-act="sa">${S.saUsed?"Reset for a new turn":"Mark as used this turn"}</button>`;
   if(f.act==="insp")return `<button class="btn sm ${S.insp?"gold":""}" data-act="insp">${S.insp?"Spend Heroic Inspiration":"Regain Heroic Inspiration"}</button>`;
+  if(f.act==="pearl")return pearlBtns();
   if(f.act)return `<button class="btn sm gold" data-act="${f.act}" ${S.cd?"":"disabled"}>Use ${esc(f.n)}</button>`;
   if(f.use==="mi")return `<button class="btn sm gold" data-act="cast" data-i="${SI("Cure Wounds")}" data-l="mi" ${S.miCure?"disabled":""}>Cast free Cure Wounds</button>`;
   return "";
@@ -1030,6 +1045,8 @@ document.addEventListener("click",e=>{
     case"chk":check(t.dataset.n,+t.dataset.m);break;
     case"cd":S.cd=i<S.cd?i:i+1;save();render();break;
     case"insp":S.insp=!S.insp;save();render();break;
+    case"pearl":S.pearl=!S.pearl;save();render();break;
+    case"pearluse":{const l=+t.dataset.l;if(!S.pearl||!(S.slots[l]<MAXSLOTS[l]))break;S.slots[l]++;S.pearl=false;save();render();log("Pearl of Power","Level "+l+" slot","Regained one spent level "+l+" spell slot");break;}
     case"hdpip":S.hd=i<S.hd?i:i+1;save();render();break;
     case"hd":spendHD();break;
     case"cdspark":if(S.cd>0){S.cd--;const r=roll("1d8+4");save();render();log("Divine Spark (heal or CON 14 for half)",r.total,r.detail);}break;
