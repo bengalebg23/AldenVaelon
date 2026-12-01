@@ -555,7 +555,7 @@ const FIREBASE_CONFIG={
   appId:"1:762981180689:web:799779511c6c615b2d98b0"
 };
 const FB_PATH=C.fbPath;
-const VERSION="v1.7.0";
+const VERSION="v1.7.1";
 let fbRef=null, saveWhere="Saved on this device · "+VERSION, saveTimer=null, lastAt=0;
 let device; try{device=localStorage.getItem("alden-device")||Math.random().toString(36).slice(2);localStorage.setItem("alden-device",device);}catch(e){device=Math.random().toString(36).slice(2);}
 try{const raw=localStorage.getItem(KEY+"-state"); if(raw){S=Object.assign(structuredClone(DEFAULT),JSON.parse(raw));migrate();} lastAt=+(localStorage.getItem(KEY+"-at")||0);}catch(e){}
@@ -648,15 +648,17 @@ function toastMsg(m){const el=document.getElementById("toast");el.innerHTML=`<di
 function spendHD(){if(S.hd<1)return;S.hd--;const r=roll(C.hdDie);S.hp=Math.min(maxHP(),S.hp+Math.max(1,r.total));save();render();log("Hit Die (healed)",r.total,r.detail);}
 function castSpell(i,lvl){
   const sp=SPELLS[i],[name,base,,,,,,conc]=sp,R=sp[11];
-  if(lvl==="mi"){S.miCure=true;}else if(lvl>0){if(S.slots[lvl]<1)return;S.slots[lvl]--;}
+  let viaPearl=false;
+  if(lvl==="pearl"){if(!S.pearl)return;S.pearl=false;viaPearl=true;lvl=2;}
+  if(lvl==="mi"){S.miCure=true;}else if(viaPearl){}else if(lvl>0){if(S.slots[lvl]<1)return;S.slots[lvl]--;}
   if(conc)S.conc=name;
   castOpen=null;
   const L=lvl==="mi"?1:lvl, up=Math.max(0,L-base);
   if(name==="Aid"){S.aid=5*(1+up);S.hp+=S.aid;}
-  if(R?.heal){let e=R.heal;for(let k=0;k<up;k++)e+="+"+R.up;e+="+"+WIS;const r=roll(e);const dis=lvl==="mi"?0:2+L;log(`${name} (${lvl==="mi"?"free, Magic Initiate":"level "+L})`,r.total+dis+" HP",r.detail+(dis?` + ${dis} Disciple of Life`:""));}
+  if(R?.heal){let e=R.heal;for(let k=0;k<up;k++)e+="+"+R.up;e+="+"+WIS;const r=roll(e);const dis=lvl==="mi"?0:2+L;log(`${name} (${lvl==="mi"?"free, Magic Initiate":"level "+L+(viaPearl?", Pearl of Power":"")})`,r.total+dis+" HP",r.detail+(dis?` + ${dis} Disciple of Life`:""));}
   else if(R?.atk){let e=R.dmg;for(let k=0;k<up;k++)e+="+"+R.up;const a=d20(R.atk),crit=a.nat===20,d=roll(e,crit);log(`${name}: ${a.total} to hit${crit?" · CRIT":""}`,d.total+" "+R.type,`${a.detail} | dmg ${d.detail}`,crit);}
   else if(R?.dmg){let e=R.dmg;for(let k=0;k<up;k++)e+="+"+R.up;const d=roll(e);let msg=d.detail;if(R.alt){let e2=R.alt;for(let k=0;k<up;k++)e2+="+"+R.up;const b=roll(e2);msg+=` · ${name==="Toll the Dead"?"if hurt":"vs Fiend/Undead"}: ${b.total} ${b.detail}`;}log(`${name} (DC ${DC})`,d.total+" "+R.type,msg);}
-  else toastMsg(`Cast ${name}${L>0?" at level "+L:""}.`);
+  else toastMsg(`Cast ${name}${L>0?" at level "+L:""}${viaPearl?" with the Pearl of Power":""}.`);
   save();render();
 }
 
@@ -794,6 +796,8 @@ function vSpells(){
     <div class="row" style="justify-content:space-between"><h2>Spell slots</h2><span class="label">DC 14 · Attack +6 · WIS</span></div>
     <div class="track"><span class="name">1st level</span>${pips(S.slots[1],4,"slot1","","1st-level slot")}
       <span class="name">2nd level</span>${pips(S.slots[2],3,"slot2","","2nd-level slot")}
+      <span class="name">Pearl of Power <span class="num" style="color:var(--muted)">2nd</span></span>${pips(S.pearl?1:0,1,"pearl","blue","Pearl of Power")}
+      <span class="hint">One extra 2nd-level slot a day. Strictly it takes a Magic action to recover the slot before you cast. Recharges at dawn (long rest here).</span>
       <span class="name">Magic Initiate: Cure Wounds</span>${pips(S.miCure?0:1,1,"mi","blue","Free Cure Wounds")}
       <span class="hint">Once per long rest without a slot. Disciple of Life adds 2 + slot level to slot healing.</span></div>
   </div>
@@ -860,7 +864,7 @@ function castCtl(i){
   const s=SPELLS[i],[n,lv]=s;
   if(lv===0) return `<button class="btn sm gold" data-act="cast" data-i="${i}" data-l="0">${s[11]?"Roll":"Cast"}</button>`;
   if(!(s[9]||S.prepared.includes(n))) return "";
-  if(castOpen===i) return `<div class="cast">${[1,2].filter(l=>l>=lv).map(l=>`<button class="btn sm gold" data-act="cast" data-i="${i}" data-l="${l}" ${S.slots[l]<1?"disabled":""}>Lv ${l} (${S.slots[l]})</button>`).join("")}${n==="Cure Wounds"&&!S.miCure?`<button class="btn sm" data-act="cast" data-i="${i}" data-l="mi">Free</button>`:""}<button class="btn sm" data-act="castclose" aria-label="Cancel">✕</button></div>`;
+  if(castOpen===i) return `<div class="cast">${[1,2].filter(l=>l>=lv).map(l=>`<button class="btn sm gold" data-act="cast" data-i="${i}" data-l="${l}" ${S.slots[l]<1?"disabled":""}>Lv ${l} (${S.slots[l]})</button>`).join("")}${S.pearl&&lv<=2?`<button class="btn sm" data-act="cast" data-i="${i}" data-l="pearl">Pearl (Lv 2)</button>`:""}${n==="Cure Wounds"&&!S.miCure?`<button class="btn sm" data-act="cast" data-i="${i}" data-l="mi">Free</button>`:""}<button class="btn sm" data-act="castclose" aria-label="Cancel">✕</button></div>`;
   return `<button class="btn sm gold" data-act="castopen" data-i="${i}">Cast</button>`;
 }
 
@@ -874,7 +878,7 @@ function actAvail(o){
   if(o.av)return o.av();
   if(o.spell){const s=SPELLS[SI(o.spell)];if(!prepd(o.spell))return null;
     if(s[1]===0)return[true,"At will"];
-    const left=[1,2].filter(l=>l>=s[1]).reduce((a,l)=>a+S.slots[l],0);
+    const left=[1,2].filter(l=>l>=s[1]).reduce((a,l)=>a+S.slots[l],0)+(S.pearl&&s[1]<=2?1:0);
     return left?[true,left+" slot"+(left>1?"s":"")]:[false,"No slots"];}
   if(o.cd)return S.cd?[true,S.cd+" of 2 left"]:[false,"None left"];
   if(o.needConc)return S.conc===o.needConc?[true,"Active"]:[false,"Cast it first"];
@@ -1114,7 +1118,7 @@ document.addEventListener("click",e=>{
     case"prepfilter":window._pf=!window._pf;render();break;
     case"castopen":castOpen=i;render();break;
     case"castclose":castOpen=null;render();break;
-    case"cast":{const l=t.dataset.l;castSpell(i,l==="mi"?"mi":+l);break;}
+    case"cast":{const l=t.dataset.l;castSpell(i,l==="mi"||l==="pearl"?l:+l);break;}
     case"qp":S.inv[i].q++;save();render();break;
     case"qm":S.inv[i].q=Math.max(0,S.inv[i].q-1);save();render();break;
     case"qx":S.inv.splice(i,1);save();render();break;
