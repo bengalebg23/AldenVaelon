@@ -366,14 +366,14 @@ const CHARS={
       <button class="btn sm" data-act="cdpreserve">Preserve Life (20 HP)</button>
       <button class="btn sm" data-act="cdturn">Turn Undead</button>
     </div>
-    <span class="name">Pearl of Power</span>${pips(S.pearl?1:0,1,"pearl","blue","Pearl of Power")}
-    <span class="hint">Magic action: regain one spent spell slot. Recharges at dawn.</span>
+    <span class="name">Pearl of Power <span class="num" style="color:var(--muted)">2nd-level</span></span>${pips(S.pearl?1:0,1,"pearl","blue","Pearl of Power, 2nd-level slot")}
+    <span class="hint">Magic action: regain one spent 2nd-level spell slot. Recharges at dawn.</span>
     <div class="row" style="grid-column:1/-1">${pearlBtns()}</div>
     <span class="name">Heroic Inspiration</span>${pips(S.insp?1:0,1,"insp","blue","Heroic Inspiration")}
     <span class="hint">Regained on each long rest (Resourceful).</span>
     <span class="name">Hit Dice <span class="num" style="color:var(--muted)">d8+3</span></span>${pips(S.hd,4,"hdpip","blue","Hit Die")}
     <div class="row" style="grid-column:1/-1"><button class="btn sm" data-act="hd" ${S.hd<1?"disabled":""}>Spend a Hit Die</button></div>`,
-  fsum:()=>`<span class="chip">Channel Divinity <b class="num">${S.cd}/2</b></span><span class="chip">Heroic Inspiration <b>${S.insp?"Ready":"Used"}</b></span><span class="chip">Free Cure Wounds <b>${S.miCure?"Used":"Ready"}</b></span><span class="chip">Pearl of Power <b>${S.pearl?"Ready":"Used"}</b></span>`,
+  fsum:()=>`<span class="chip">Channel Divinity <b class="num">${S.cd}/2</b></span><span class="chip">Heroic Inspiration <b>${S.insp?"Ready":"Used"}</b></span><span class="chip">Free Cure Wounds (1st) <b>${S.miCure?"Used":"Ready"}</b></span><span class="chip">Pearl of Power (2nd) <b>${S.pearl?"Ready":"Used"}</b></span>`,
   ACTS:()=>[
  {cat:"b",n:"Healing Word",spell:"Healing Word",econ:"Bonus action · 1st slot",stat:"Heal",val:"2d4+4 (+3 Disciple)",rng:"60 ft",note:"Heal a creature you can see. Disciple of Life adds 2 + the slot level. +2d4 for each slot level above 1st."},
  {cat:"b",n:"Spiritual Weapon",spell:"Spiritual Weapon",econ:"Bonus action · 2nd slot · Conc",stat:"+6",val:"1d8+4 force",rng:"60 ft",note:"A floating spectral weapon appears and makes a melee spell attack. Lasts up to 1 minute while you concentrate. +1d8 for each slot level above 2nd."},
@@ -397,8 +397,8 @@ const CHARS={
  {cat:"r",n:"Divine Spark",cd:1,econ:"Action (Magic)",stat:"CON 14",val:"1d8+4 radiant/necrotic or heal",rng:"30 ft",note:"Pick one creature you can see. Heal it for 1d8+4, or it saves: full radiant or necrotic damage (your choice) on a fail, half on a success.",act:"cdspark"},
  {cat:"u",sub:"Healing",n:"Preserve Life",cd:1,econ:"Action (Magic)",stat:"Heal",val:"20 HP shared",rng:"30 ft",note:"Split 20 HP among Bloodied creatures within 30 ft, which can include you. Nobody goes above half their max HP.",act:"cdpreserve"},
  {cat:"r",n:"Turn Undead",cd:1,econ:"Action (Magic)",stat:"WIS 14",val:"Frightened + Incapacitated",rng:"30 ft",note:"Undead you choose save or are Frightened and Incapacitated for 1 minute and flee from you. Ends on a creature if it takes damage.",act:"cdturn"},
- {cat:"u",sub:"Healing",n:"Cure Wounds (free cast)",econ:"Action · no slot",stat:"Heal",val:"2d8+4",rng:"Touch",note:"Magic Initiate: once per long rest without a slot. Disciple of Life doesn't apply because no slot is used.",av:()=>S.miCure?[false,"Used"]:[true,"Ready"],btn:ok=>`<button class="btn sm gold" data-act="cast" data-i="${SI("Cure Wounds")}" data-l="mi" ${ok?"":"disabled"}>Cast free</button>`},
- {cat:"u",sub:"Items",n:"Pearl of Power",econ:"Action (Magic)",stat:"Slot",val:"Regain 1 slot",rng:"Self",note:"Regain one spent spell slot of level 3 or lower. Once per day; it recharges at dawn. Use it on a 2nd-level slot when you can.",av:()=>!S.pearl?[false,"Used today"]:pearlOpen().length?[true,"Ready"]:[false,"No spent slots"],btn:()=>pearlBtns()},
+ {cat:"u",sub:"Healing",n:"Cure Wounds (free cast)",econ:"Action · 1st level · no slot",stat:"Heal",val:"2d8+4",rng:"Touch",note:"Magic Initiate: once per long rest without a slot. Disciple of Life doesn't apply because no slot is used.",av:()=>S.miCure?[false,"Used"]:[true,"Ready"],btn:ok=>`<button class="btn sm gold" data-act="cast" data-i="${SI("Cure Wounds")}" data-l="mi" ${ok?"":"disabled"}>Cast free (Lv 1)</button>`},
+ {cat:"u",sub:"Items",n:"Pearl of Power",econ:"Action (Magic) · 2nd-level slot",stat:"Slot",val:"Regain a 2nd-level slot",rng:"Self",note:"Regain one spent spell slot of level 3 or lower. Once per day; it recharges at dawn. Use it on a 2nd-level slot when you can.",av:()=>!S.pearl?[false,"Used today"]:pearlOpen().length?[true,"Ready"]:[false,"No spent slots"],btn:()=>pearlBtns()},
  {cat:"m",n:"Opportunity Attack",weapon:1,econ:"Reaction",stat:"+8",val:"1d6+6 piercing",rng:"5 ft",note:"When a creature you can see leaves your reach, make one melee attack against it. Uses your reaction until the start of your next turn.",roll:{hit:8,dmg:"1d6+6",type:"piercing"}}
   ],
   FEATS:[
@@ -417,9 +417,9 @@ const CHARS={
  {g:"Human",n:"Versatile",ty:"Always on",ref:"PHB-2024 194",txt:"You gain an Origin feat of your choice.",you:"You took Magic Initiate (Cleric)."},
  {g:"Background",n:"Soldier",ty:"2024 background",ref:"PHB-2024 185",txt:"Ability scores: increase Strength, Dexterity or Constitution (+2 to one and +1 to another, or +1 to all three). Skill proficiencies: Athletics and Intimidation. Tool proficiency: one gaming set. Origin feat: Savage Attacker.",you:"Athletics +7, Intimidation +1, Dice Set, and Savage Attacker. Final scores: STR 20, DEX 13, CON 16, INT 11, WIS 18, CHA 9. In the 2024 rules Humans don't get ability increases; your background provides them."},
  {g:"Human",n:"Creature Type, Size and Speed",ty:"Always on",ref:"PHB-2024 194",txt:"You're a Humanoid. Your size is Medium or Small, chosen when you select this species. Your Speed is 30 ft.",you:"Medium Humanoid, 30 ft walking speed."},
- {g:"Feats",n:"Magic Initiate (Cleric)",ty:"1 free cast / long rest",use:"mi",ref:"PHB-2024 201",txt:"Two Cantrips: you learn two cantrips of your choice from the Cleric spell list. Level 1 Spell: choose a level 1 Cleric spell. You always have it prepared, can cast it once without a spell slot, and regain that free cast when you finish a Long Rest. You can also cast it with any spell slots you have. Whenever you gain a level, you can swap one of these spells for another of the same level from the same list.",you:"Cantrips: Word of Radiance and Spare the Dying. Spell: Cure Wounds, free once per long rest. Disciple of Life doesn't add to the free cast because it uses no slot."},
+ {g:"Feats",n:"Magic Initiate (Cleric)",ty:"Free 1st-level Cure Wounds / long rest",use:"mi",ref:"PHB-2024 201",txt:"Two Cantrips: you learn two cantrips of your choice from the Cleric spell list. Level 1 Spell: choose a level 1 Cleric spell. You always have it prepared, can cast it once without a spell slot, and regain that free cast when you finish a Long Rest. You can also cast it with any spell slots you have. Whenever you gain a level, you can swap one of these spells for another of the same level from the same list.",you:"Cantrips: Word of Radiance and Spare the Dying. Spell: Cure Wounds, free once per long rest. Disciple of Life doesn't add to the free cast because it uses no slot."},
  {g:"Feats",n:"Savage Attacker",ty:"Once per turn · weapon hits",ref:"PHB-2024 201",txt:"Origin feat from the Soldier background. Once per turn when you hit a target with a weapon, you can roll the weapon's damage dice twice and use either roll against the target.",you:"Applied automatically to every weapon Roll button (spear, javelin, longsword, flail, Opportunity Attack). Only the weapon's dice are rerolled, not the modifier. It doesn't work on your Unarmed Strike (flat 6, not a weapon) or spell damage such as Spiritual Weapon or Blue Dragon Infusion."},
- {g:"Magic Items",n:"Pearl of Power",ty:"Uncommon wondrous item · attunement (spellcaster)",use:"pearl",act:"pearl",ref:"DMG-2024",txt:"While this pearl is on your person, you can take a Magic action to regain one expended spell slot of level 3 or lower. Once used, it can't be used again until the next dawn.",you:"Your highest slots are 2nd level, so it gets back a 2nd-level slot: a Spiritual Weapon, Prayer of Healing or upcast Healing Word. Attuning takes a Short Rest and uses one of your three attunement slots."},
+ {g:"Magic Items",n:"Pearl of Power",ty:"Regains a 2nd-level slot · uncommon · attunement",use:"pearl",act:"pearl",ref:"DMG-2024",txt:"While this pearl is on your person, you can take a Magic action to regain one expended spell slot of level 3 or lower. Once used, it can't be used again until the next dawn.",you:"Your highest slots are 2nd level, so it gets back a 2nd-level slot: a Spiritual Weapon, Prayer of Healing or upcast Healing Word. Attuning takes a Short Rest and uses one of your three attunement slots."},
  {g:"Feats",n:"Alert",ty:"Always on · initiative",ref:"PHB-2024 200",txt:"Initiative Proficiency: when you roll initiative, add your Proficiency Bonus to the roll. Initiative Swap: immediately after you roll initiative, you can swap your initiative with one willing ally in the same combat. You can't swap with an ally who is Incapacitated.",you:"Initiative +3 (DEX +1, proficiency +2). Use the swap to let a fast ally act early, or to go first yourself and cast Bless before anyone moves."}
   ],
   lore:()=>`<div class="lore">
@@ -555,7 +555,7 @@ const FIREBASE_CONFIG={
   appId:"1:762981180689:web:799779511c6c615b2d98b0"
 };
 const FB_PATH=C.fbPath;
-const VERSION="v1.7.1";
+const VERSION="v1.7.2";
 let fbRef=null, saveWhere="Saved on this device · "+VERSION, saveTimer=null, lastAt=0;
 let device; try{device=localStorage.getItem("alden-device")||Math.random().toString(36).slice(2);localStorage.setItem("alden-device",device);}catch(e){device=Math.random().toString(36).slice(2);}
 try{const raw=localStorage.getItem(KEY+"-state"); if(raw){S=Object.assign(structuredClone(DEFAULT),JSON.parse(raw));migrate();} lastAt=+(localStorage.getItem(KEY+"-at")||0);}catch(e){}
@@ -796,10 +796,10 @@ function vSpells(){
     <div class="row" style="justify-content:space-between"><h2>Spell slots</h2><span class="label">DC 14 · Attack +6 · WIS</span></div>
     <div class="track"><span class="name">1st level</span>${pips(S.slots[1],4,"slot1","","1st-level slot")}
       <span class="name">2nd level</span>${pips(S.slots[2],3,"slot2","","2nd-level slot")}
-      <span class="name">Pearl of Power <span class="num" style="color:var(--muted)">2nd</span></span>${pips(S.pearl?1:0,1,"pearl","blue","Pearl of Power")}
+      <span class="name">Pearl of Power <span class="num" style="color:var(--muted)">2nd-level</span></span>${pips(S.pearl?1:0,1,"pearl","blue","Pearl of Power, 2nd-level slot")}
       <span class="hint">One extra 2nd-level slot a day. Strictly it takes a Magic action to recover the slot before you cast. Recharges at dawn (long rest here).</span>
-      <span class="name">Magic Initiate: Cure Wounds</span>${pips(S.miCure?0:1,1,"mi","blue","Free Cure Wounds")}
-      <span class="hint">Once per long rest without a slot. Disciple of Life adds 2 + slot level to slot healing.</span></div>
+      <span class="name">Free Cure Wounds <span class="num" style="color:var(--muted)">1st-level</span></span>${pips(S.miCure?0:1,1,"mi","blue","Free Cure Wounds, 1st level")}
+      <span class="hint">Magic Initiate: cast Cure Wounds at 1st level once per long rest without a slot (2d8+4). Disciple of Life only adds to healing from slots.</span></div>
   </div>
   <div class="spell-head"><span><b class="num">${SPELLS.filter(s=>s[1]===0).length+4+prepCount}</b> spells ready <span class="label" style="text-transform:none;letter-spacing:0">${prepCount}/${PREP_MAX} chosen + 4 domain + ${SPELLS.filter(s=>s[1]===0).length} cantrips</span></span>
     <button class="btn sm" data-act="prepfilter">${window._pf?"Show all spells":"Show prepared only"}</button></div>`;
@@ -864,7 +864,7 @@ function castCtl(i){
   const s=SPELLS[i],[n,lv]=s;
   if(lv===0) return `<button class="btn sm gold" data-act="cast" data-i="${i}" data-l="0">${s[11]?"Roll":"Cast"}</button>`;
   if(!(s[9]||S.prepared.includes(n))) return "";
-  if(castOpen===i) return `<div class="cast">${[1,2].filter(l=>l>=lv).map(l=>`<button class="btn sm gold" data-act="cast" data-i="${i}" data-l="${l}" ${S.slots[l]<1?"disabled":""}>Lv ${l} (${S.slots[l]})</button>`).join("")}${S.pearl&&lv<=2?`<button class="btn sm" data-act="cast" data-i="${i}" data-l="pearl">Pearl (Lv 2)</button>`:""}${n==="Cure Wounds"&&!S.miCure?`<button class="btn sm" data-act="cast" data-i="${i}" data-l="mi">Free</button>`:""}<button class="btn sm" data-act="castclose" aria-label="Cancel">✕</button></div>`;
+  if(castOpen===i) return `<div class="cast">${[1,2].filter(l=>l>=lv).map(l=>`<button class="btn sm gold" data-act="cast" data-i="${i}" data-l="${l}" ${S.slots[l]<1?"disabled":""}>Lv ${l} (${S.slots[l]})</button>`).join("")}${S.pearl&&lv<=2?`<button class="btn sm" data-act="cast" data-i="${i}" data-l="pearl">Pearl (Lv 2)</button>`:""}${n==="Cure Wounds"&&!S.miCure?`<button class="btn sm" data-act="cast" data-i="${i}" data-l="mi">Free (Lv 1)</button>`:""}<button class="btn sm" data-act="castclose" aria-label="Cancel">✕</button></div>`;
   return `<button class="btn sm gold" data-act="castopen" data-i="${i}">Cast</button>`;
 }
 
@@ -1030,7 +1030,7 @@ function featBtn(f){
   if(f.act==="insp")return `<button class="btn sm ${S.insp?"gold":""}" data-act="insp">${S.insp?"Spend Heroic Inspiration":"Regain Heroic Inspiration"}</button>`;
   if(f.act==="pearl")return pearlBtns();
   if(f.act)return `<button class="btn sm gold" data-act="${f.act}" ${S.cd?"":"disabled"}>Use ${esc(f.n)}</button>`;
-  if(f.use==="mi")return `<button class="btn sm gold" data-act="cast" data-i="${SI("Cure Wounds")}" data-l="mi" ${S.miCure?"disabled":""}>Cast free Cure Wounds</button>`;
+  if(f.use==="mi")return `<button class="btn sm gold" data-act="cast" data-i="${SI("Cure Wounds")}" data-l="mi" ${S.miCure?"disabled":""}>Cast free Cure Wounds (1st level)</button>`;
   return "";
 }
 function vFeatures(){
