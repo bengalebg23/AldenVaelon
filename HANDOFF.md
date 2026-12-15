@@ -17,6 +17,7 @@ Live at bengalebg23.github.io/AldenVaelon/. Single-file PWA: `index.html` + `sw.
 - v1.7.0: "Gods he might pray to" panel under Faith on the Features tab: 13 Forgotten Realms gods (`GODS`) with a brief, domains, symbol and a note for Alden. Picks are saved in `S.gods` (default Lathander/Solaris) and sync.
 - v1.7.1: Pearl of Power also shows as a row in the Spell slots panel, and casting offers "Pearl (Lv 2)", which spends the pearl and casts at 2nd level (`castSpell(i,"pearl")`). Spell availability counts the pearl as a slot.
 - v1.7.2: labels make the levels explicit: Pearl of Power = 2nd-level slot, free Magic Initiate Cure Wounds = 1st level (slots panel, Combat tracker, chips, Actions, Features, cast buttons).
+- v1.7.3: Alden's +1 spear damage changed from +6 to +5 to match D&D Beyond (one- and two-handed, thrown, Opportunity Attack). App still lists STR 20 and to-hit +8; D&D Beyond implies STR 18 (+7 to hit). Waiting for Ben to confirm.
 
 ## Open threads
 - Elyndra: backstory on her sheet stops mid-sentence; crossbow listed with arrows, not bolts; Noble background feature not printed on the sheet.
