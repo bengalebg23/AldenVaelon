@@ -293,7 +293,7 @@ const CHARS={
   coins:{cp:0,sp:4,ep:0,gp:17,pp:0},
   INV0:[["Spear, +1",1],["Pearl of Power",1],["Shield",1],["Chain Shirt",1],["Longsword",1],["Javelin",8],["Flail",1],["Clothes, Common",1],["Backpack",1],["Shadow mastiff collar",2],["Oil",2],["Rations",10],["Rope",1],["Tinderbox",1],["Torch",10],["Waterskin",1],["Caltrops",20],["Crowbar",1],["Silver Drinking Horn (35 gp)",1],["Gemstones, 25 gp",2],["Gems, 10 gp",2],["Rook Spike Spear",1],["Bottles of Brandy",3],["Wolftooth Talisman",1],["Bottle of poison (from Nix)",1]],
   ATTACKS:[
-  {n:"Spear, +1",hit:8,dmg:"1d6+6",type:"piercing",meta:"Thrown 20/60 · Versatile · Sap"},
+  {n:"Spear, +1",hit:8,dmg:"1d6+5",type:"piercing",meta:"Thrown 20/60 · Versatile · Sap"},
   {n:"Javelin",hit:7,dmg:"1d6+5",type:"piercing",meta:"Thrown 30/120 · Slow"},
   {n:"Longsword",hit:5,dmg:"1d8+5",type:"slashing",meta:"Versatile · Sap"},
   {n:"Unarmed Strike",hit:7,dmg:"6",type:"bludgeoning",meta:"Flat damage"}
@@ -382,7 +382,7 @@ const CHARS={
  {cat:"b",n:"Sanctuary",spell:"Sanctuary",econ:"Bonus action · 1st slot",stat:"WIS 14",val:"",rng:"30 ft",note:"Anyone targeting the warded creature with an attack or harmful spell must save or pick a new target. Ends if the warded creature attacks, casts a spell or deals damage."},
  {cat:"b",n:"Lesser Restoration",spell:"Lesser Restoration",econ:"Bonus action · 2nd slot",stat:"Cure",val:"",rng:"Touch",note:"End one disease, or the Blinded, Deafened, Paralyzed or Poisoned condition."},
  {cat:"b",n:"Blue Dragon Infusion",spell:"Blue Dragon Infusion",econ:"Bonus action · 1st slot · after a melee hit",stat:"Extra",val:"2d8 (3d8 vs Fiend/Undead)",rng:"Self",note:"Cast immediately after you hit with a melee weapon or an Unarmed Strike. The target takes the extra damage from that attack. +1d8 for each slot level above 1st. D&D Beyond's rules text says radiant but its damage tag says lightning, so check which one your DM uses."},
- {cat:"m",n:"Spear, +1",weapon:1,econ:"Action",stat:"+8",val:"1d6+6 piercing",rng:"5 ft",note:"Magic +1 spear. Two-handed it deals 1d8+6, but not while you hold your shield.",roll:{hit:8,dmg:"1d6+6",type:"piercing"},roll2:{label:"2-hand",hit:8,dmg:"1d8+6",type:"piercing"}},
+ {cat:"m",n:"Spear, +1",weapon:1,econ:"Action",stat:"+8",val:"1d6+5 piercing",rng:"5 ft",note:"Magic +1 spear. Two-handed it deals 1d8+5, but not while you hold your shield.",roll:{hit:8,dmg:"1d6+5",type:"piercing"},roll2:{label:"2-hand",hit:8,dmg:"1d8+5",type:"piercing"}},
  {cat:"m",n:"Javelin (melee)",weapon:1,econ:"Action",stat:"+7",val:"1d6+5 piercing",rng:"5 ft",note:"Simple weapon, so you add proficiency.",roll:{hit:7,dmg:"1d6+5",type:"piercing"}},
  {cat:"m",n:"Longsword",weapon:1,econ:"Action",stat:"+5",val:"1d8+5 slashing",rng:"5 ft",note:"Martial weapon. Clerics aren't proficient, so no proficiency bonus to hit. Two-handed 1d10+5.",roll:{hit:5,dmg:"1d8+5",type:"slashing"},roll2:{label:"2-hand",hit:5,dmg:"1d10+5",type:"slashing"}},
  {cat:"m",n:"Flail",weapon:1,econ:"Action",stat:"+5",val:"1d8+5 bludgeoning",rng:"5 ft",note:"Martial weapon, so no proficiency bonus to hit. Same damage as the Longsword one-handed.",roll:{hit:5,dmg:"1d8+5",type:"bludgeoning"}},
@@ -390,7 +390,7 @@ const CHARS={
  {cat:"m",n:"Inflict Wounds",spell:"Inflict Wounds",econ:"Action · 1st slot",stat:"CON 14",val:"2d10 necrotic",rng:"Touch",note:"Half damage on a successful save. +1d10 for each slot level above 1st."},
  {cat:"m",n:"Word of Radiance",spell:"Word of Radiance",econ:"Action · cantrip",stat:"CON 14",val:"1d6 radiant",rng:"5 ft around you",note:"Hits every creature you choose within 5 ft. No damage on a successful save. Becomes 2d6 at Cleric 5."},
  {cat:"r",n:"Javelin (thrown)",weapon:1,econ:"Action",stat:"+7",val:"1d6+5 piercing",rng:"30/120 ft",note:"Disadvantage beyond 30 ft. You carry 8.",roll:{hit:7,dmg:"1d6+5",type:"piercing"}},
- {cat:"r",n:"Spear, +1 (thrown)",weapon:1,econ:"Action",stat:"+8",val:"1d6+6 piercing",rng:"20/60 ft",note:"Your best hit, but you'll need to pick it up again.",roll:{hit:8,dmg:"1d6+6",type:"piercing"}},
+ {cat:"r",n:"Spear, +1 (thrown)",weapon:1,econ:"Action",stat:"+8",val:"1d6+5 piercing",rng:"20/60 ft",note:"Your best hit, but you'll need to pick it up again.",roll:{hit:8,dmg:"1d6+5",type:"piercing"}},
  {cat:"r",n:"Guiding Bolt",spell:"Guiding Bolt",econ:"Action · 1st slot",stat:"+6",val:"4d6 radiant",rng:"120 ft",note:"The next attack roll against the target before the end of your next turn has advantage. +1d6 for each slot level above 1st."},
  {cat:"r",n:"Toll the Dead",spell:"Toll the Dead",econ:"Action · cantrip",stat:"WIS 14",val:"1d8 / 1d12 necrotic",rng:"60 ft",note:"d12 if the target is already missing any HP. Becomes 2 dice at Cleric 5."},
  {cat:"r",n:"Sacred Flame",spell:"Sacred Flame",econ:"Action · cantrip",stat:"DEX 14",val:"1d8 radiant",rng:"60 ft",note:"The target gets no benefit from cover. Becomes 2d8 at Cleric 5."},
@@ -399,7 +399,7 @@ const CHARS={
  {cat:"r",n:"Turn Undead",cd:1,econ:"Action (Magic)",stat:"WIS 14",val:"Frightened + Incapacitated",rng:"30 ft",note:"Undead you choose save or are Frightened and Incapacitated for 1 minute and flee from you. Ends on a creature if it takes damage.",act:"cdturn"},
  {cat:"u",sub:"Healing",n:"Cure Wounds (free cast)",econ:"Action · 1st level · no slot",stat:"Heal",val:"2d8+4",rng:"Touch",note:"Magic Initiate: once per long rest without a slot. Disciple of Life doesn't apply because no slot is used.",av:()=>S.miCure?[false,"Used"]:[true,"Ready"],btn:ok=>`<button class="btn sm gold" data-act="cast" data-i="${SI("Cure Wounds")}" data-l="mi" ${ok?"":"disabled"}>Cast free (Lv 1)</button>`},
  {cat:"u",sub:"Items",n:"Pearl of Power",econ:"Action (Magic) · 2nd-level slot",stat:"Slot",val:"Regain a 2nd-level slot",rng:"Self",note:"Regain one spent spell slot of level 3 or lower. Once per day; it recharges at dawn. Use it on a 2nd-level slot when you can.",av:()=>!S.pearl?[false,"Used today"]:pearlOpen().length?[true,"Ready"]:[false,"No spent slots"],btn:()=>pearlBtns()},
- {cat:"m",n:"Opportunity Attack",weapon:1,econ:"Reaction",stat:"+8",val:"1d6+6 piercing",rng:"5 ft",note:"When a creature you can see leaves your reach, make one melee attack against it. Uses your reaction until the start of your next turn.",roll:{hit:8,dmg:"1d6+6",type:"piercing"}}
+ {cat:"m",n:"Opportunity Attack",weapon:1,econ:"Reaction",stat:"+8",val:"1d6+5 piercing",rng:"5 ft",note:"When a creature you can see leaves your reach, make one melee attack against it. Uses your reaction until the start of your next turn.",roll:{hit:8,dmg:"1d6+5",type:"piercing"}}
   ],
   FEATS:[
  {g:"Cleric",n:"Channel Divinity",ty:"2 / long rest",use:"cd",ref:"PHB-2024 70",txt:"You can channel energy directly from the Outer Planes to fuel magical effects. When you use this class's Channel Divinity, you can choose which effect to create. You can use it 2 times per Long Rest, and regain one expended use when you finish a Short Rest. If your Channel Divinity requires a saving throw, the DC equals your Cleric spell save DC.",you:"DC 14. Your options are Divine Spark, Turn Undead and Preserve Life. Three uses per long rest from Cleric 6."},
